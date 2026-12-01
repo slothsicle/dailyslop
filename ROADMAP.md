@@ -42,12 +42,15 @@
   against real wins.
 - **v0.8.1**: docs only. `docs/deploy.md` gains step 2e (firewall, fail2ban, swap, reboot after
   kernel updates) to match the production server.
+- **v0.9.0**: MapTap perfect games (1,000) get their own 💯 message: the player's count of perfect
+  games, where that stands on the server, and a ping for whoever they just passed for the most.
+  It replaces the record shout-outs for that score.
 
 ## Needs verification
 `bot.py` has no unit tests, so the first live use of each feature is the test. Seen working live:
 the period buttons, post-replacing, `/purge`, and cross-server sharing for one person across two
 servers. Not yet confirmed live: the replace-or-keep prompt, two pastes arriving at once, and the
-record shout-outs (🏆 message and its ping, 🎉 line), and `/checkperms` (unit-tested logic only;
+record shout-outs (🏆 message and its ping, 🎉 line), the 💯 perfect-game message, and `/checkperms` (unit-tested logic only;
 try it in a channel with a deliberate override).
 
 With real posts:

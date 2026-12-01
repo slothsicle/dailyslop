@@ -74,6 +74,12 @@ beats your *own* best for one of those periods gets a 🎉 line on its post inst
 Only the biggest period is mentioned, a tie doesn't count, and a period needs at least three
 earlier puzzle days in it before anything counts as a record (no "monthly record" on the 2nd).
 
+**Perfect games.** A MapTap score of 1,000 gets a 💯 message saying how many perfect games that
+player now has on this server's board, and whether that's the most, a tie for the most, or who
+leads. It replaces the record shout-outs for that score. It pings only players who have just
+been passed for the most perfect games (drawing level doesn't count). Like the 🏆 message, it
+is separate from the leaderboard post, so replacing that post doesn't delete it.
+
 **Made-up puzzle numbers are ignored.** Every game is daily, so a score whose puzzle number is
 more than a couple of days ahead of the newest one the bot has seen is treated as fake and the
 message is left alone. (The first score ever posted for a game is always accepted.)
@@ -217,7 +223,7 @@ entry to `games.py`. See [CLAUDE.md](CLAUDE.md) for conventions and the release 
 - Leaderboard buttons stop working after 10 minutes or a bot restart. Run `/leaderboard` again.
 - A replace-or-keep question that is open when the bot restarts stops working (its buttons go
   dead), so paste again if that happens.
-- Fixing a record-setting score with **replace** announces the record again (records aren't
+- Fixing a record-setting or perfect score with **replace** announces it again (neither is
   stored; they're worked out from the scores each time).
 - Scores stored before a game's daily-board extras existed (for example Chainle squares) show
   without them.

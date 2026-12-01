@@ -66,6 +66,13 @@ real posts or a live server is listed in `ROADMAP.md`.
   other bot message), and pings only the previous holders who are still members
   (`AllowedMentions` limited to them; never everyone or roles). Nothing is stored, so replacing a
   record-setting score announces it again.
+- **Perfect games** (`Game.perfect_total`, MapTap only: 1,000): such a score gets its own 💯
+  message with the player's count of perfect games among this server's visible scores
+  (`Records.perfect_count`) and the server standing against other current members (`rivals`;
+  `leaderboard.perfect_standing`), instead of any server record or personal best. Separate from
+  the score post, so post replacement leaves it. Pings only `Records.dethroned`: leaders the
+  player was level with and has now passed (never on a tie; `AllowedMentions` limited to them).
+  No minimum history, nothing stored, so replacing a perfect score announces and pings again. Windows containing a 1,000 can't be beaten (ties don't count).
 - **`/checkperms`** (anyone, ephemeral): `bot.permission_report` computes the bot's permissions in
   the invoking channel (`channel.permissions_for(me)` vs `me.guild_permissions`) and
   `permcheck` turns them into findings: a gap server-wide means the role, a gap only here means a

@@ -55,3 +55,26 @@ def quote_annotation(text: str, limit: int = 400) -> str:
     if len(text) > limit:
         text = text[: limit - 1].rstrip() + "…"
     return "\n".join(f"> {line}" for line in text.splitlines())
+
+
+MAX_NAMES = 3  # more tied players than this are summed up as "and N others"
+
+
+def join_names(names: list[str]) -> str:
+    """'A', 'A and B', 'A, B and C', 'A, B and 2 others'."""
+    if len(names) > MAX_NAMES:
+        names = [*names[: MAX_NAMES - 1], f"{len(names) - MAX_NAMES + 1} others"]
+    if len(names) < 2:
+        return "".join(names)
+    return f"{', '.join(names[:-1])} and {names[-1]}"
+
+
+def perfect_standing(count: int, rival_count: int, rival_names: list[str]) -> str:
+    """Where a player's perfect-game count puts them on the server."""
+    if count > rival_count:
+        return "That's the most on the server."
+    names = [f"**{n}**" for n in rival_names]
+    if count == rival_count:
+        return f"They're tied with {join_names(names)} for the most on the server."
+    verb = "leads" if len(names) == 1 else "lead"
+    return f"{join_names(names)} {verb} with {rival_count}."

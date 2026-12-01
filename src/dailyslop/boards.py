@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+from collections import Counter
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -148,6 +149,19 @@ class Record:
 class Records:
     server: Record | None = None
     personal: Record | None = None  # None when a server record already says as much
+    # For a perfect game: how many this player now has on this board (including this one).
+    # No records are reported alongside it.
+    perfect_count: int | None = None
+    # The most perfect games any *other* current member has here, and who has that many.
+    rival_count: int = 0
+    rivals: tuple[int, ...] = ()
+
+    @property
+    def dethroned(self) -> tuple[int, ...]:
+        """The leaders this perfect game has just passed. Before it, the player was level
+        with them; someone who was already ahead, or only draws level now, passes nobody."""
+        passed = self.perfect_count is not None and self.rival_count == self.perfect_count - 1
+        return self.rivals if passed and self.rival_count else ()
 
 
 def _beaten(mine: Score, others: list[Score], sign: int) -> int | None:
@@ -173,12 +187,24 @@ def find_records(
     score was posted in, all-time = everything. Only the biggest window is reported, for the
     server and for the player; a personal best is dropped if a server record of the same or a
     bigger window already covers it. Server holders are limited to current members.
+
+    A perfect game (`game.perfect_total`) reports only the perfect-game counts, however
+    little history there is.
     """
     members = set(member_ids)
     scores = visible_scores(db, guild_id, game.key, members)
     mine = next((s for s in scores if s.user_id == user_id and s.puzzle == puzzle), None)
     if mine is None:
         return Records()
+    if game.perfect_total is not None and mine.total == game.perfect_total:
+        counts = Counter(s.user_id for s in scores if s.total == game.perfect_total)
+        others = {uid: n for uid, n in counts.items() if uid != user_id and uid in members}
+        best = max(others.values(), default=0)
+        return Records(
+            perfect_count=counts[user_id],
+            rival_count=best,
+            rivals=tuple(sorted(uid for uid, n in others.items() if n == best)),
+        )
     sign = -1 if game.higher_is_better else 1
     current = datetime.fromtimestamp(time.time() if now is None else now, UTC)
     latest_puzzle = max(s.puzzle for s in scores)

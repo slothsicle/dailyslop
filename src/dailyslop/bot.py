@@ -14,7 +14,14 @@ from dailyslop.boards import SCOPES, Record, build_board, daily_puzzles, find_re
 from dailyslop.db import Database
 from dailyslop.games import GAMES, Game
 from dailyslop.handler import Handled, handle_message, replace_score
-from dailyslop.leaderboard import Entry, page_count, page_size_for, quote_annotation, render_page
+from dailyslop.leaderboard import (
+    Entry,
+    page_count,
+    page_size_for,
+    perfect_standing,
+    quote_annotation,
+    render_page,
+)
 from dailyslop.permcheck import check_members, check_permissions, render
 
 log = logging.getLogger("dailyslop")
@@ -60,6 +67,26 @@ def server_line(name: str, game: Game, total: int, record: Record) -> str:
     text = f"🏆 **{name}** just set {what}: **{total:,}** (previous best {record.previous:,})."
     if record.holders:
         pings = " ".join(f"<@{uid}>" for uid in record.holders)
+        text += f" {pings}, you've been knocked off the top."
+    return text
+
+
+def ordinal(n: int) -> str:
+    suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suffix}"
+
+
+def perfect_line(
+    name: str, game: Game, total: int, count: int, standing: str, dethroned: tuple[int, ...] = ()
+) -> str:
+    """A perfect game: its own message, pinging anyone just passed for the most of them."""
+    which = "first" if count == 1 else ordinal(count)
+    text = (
+        f"💯 **{name}** got a perfect {game.title} score of **{total:,}**! "
+        f"That's their {which} perfect game. {standing}"
+    )
+    if dethroned:
+        pings = " ".join(f"<@{uid}>" for uid in dethroned)
         text += f" {pings}, you've been knocked off the top."
     return text
 
@@ -493,7 +520,9 @@ class DailySlopBot(discord.Client):
         game and puzzle in this channel. Caller must hold the channel lock.
 
         A new personal best gets a line on the post; a new server best gets its own message
-        (so it outlives the post being replaced) that pings whoever held the old best."""
+        (so it outlives the post being replaced) that pings whoever held the old best.
+        A perfect game gets its own congratulations instead, which pings only whoever it
+        passed for the most perfect games."""
         game = share.game
         records = find_records(
             self.db, guild.id, game, user_id, share.score.puzzle, {m.id for m in guild.members}
@@ -536,6 +565,27 @@ class DailySlopBot(discord.Client):
                 )
             except discord.HTTPException as exc:  # a congrats must never block the rest
                 log.warning("Could not post a record message in #%s: %s", channel, exc)
+        if records.perfect_count is not None:
+            rivals = [m.display_name for uid in records.rivals if (m := guild.get_member(uid))]
+            standing = perfect_standing(records.perfect_count, records.rival_count, rivals)
+            try:
+                await channel.send(
+                    perfect_line(
+                        name,
+                        game,
+                        share.score.total,
+                        records.perfect_count,
+                        standing,
+                        records.dethroned,
+                    ),
+                    allowed_mentions=discord.AllowedMentions(  # only the dethroned get pinged
+                        everyone=False,
+                        roles=False,
+                        users=[discord.Object(uid) for uid in records.dethroned],
+                    ),
+                )
+            except discord.HTTPException as exc:
+                log.warning("Could not post a perfect-game message in #%s: %s", channel, exc)
 
     async def on_message(self, message: discord.Message) -> None:
         if message.author.bot or message.guild is None:

@@ -271,3 +271,14 @@ def test_old_chainle_details_lose_the_word_beat_and_stay_that_way(tmp_path):
         rows = dict(again.conn.execute("SELECT user_id, detail FROM scores"))
         assert rows == {1: "71%", 2: "20%", 3: "beat this"}
         again.close()
+
+
+def test_a_shared_score_stays_off_a_server_its_author_is_not_in(db):
+    """Ann shares and posts elsewhere; she isn't in G, though Bob (who is in both) is."""
+    db.set_sharing(ANN, True)
+    db.set_sharing(BOB, True)
+    for uid, guild in ((ANN, 2), (BOB, 2), (CY, G)):
+        db.add_score(guild_id=guild, user_id=uid, user_name=f"u{uid}", game="krillion",
+                     puzzle=126, total=365, display="x")
+    for scope in SCOPES:
+        assert {e.name for e in board(db, scope, members=(BOB, CY))[1]} == {"u11", "u12"}

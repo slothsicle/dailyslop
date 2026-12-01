@@ -7,6 +7,7 @@ import pytest
 from dailyslop.boards import MIN_RECORD_PUZZLES, Record, Records, find_records
 from dailyslop.db import Database
 from dailyslop.games import GAMES
+from dailyslop.leaderboard import perfect_standing
 
 K = GAMES["krillion"]
 W = GAMES["wordle"]
@@ -148,3 +149,82 @@ def test_other_servers_private_scores_do_not_count(db):
 def test_unknown_score_gives_nothing(db):
     history(db)
     assert records(db, CY, 103) == Records()
+
+
+M = GAMES["maptap"]
+
+
+def test_perfect_game_replaces_records_and_needs_no_history(db):
+    add(db, ANN, 100, 1000, game="maptap")
+    assert records(db, ANN, 100, M) == Records(perfect_count=1)
+
+
+def test_perfect_games_are_counted_per_player(db):
+    for p, total in ((100, 1000), (101, 900), (102, 950)):
+        add(db, ANN, p, total, game="maptap")
+        add(db, BOB, p, 1000, game="maptap")
+    add(db, ANN, 103, 1000, game="maptap")
+    assert records(db, ANN, 103, M) == Records(perfect_count=2, rival_count=3, rivals=(BOB,))
+
+
+def test_perfect_rivals_include_ties_but_not_ex_members(db):
+    add(db, BOB, 100, 1000, game="maptap")
+    add(db, CY, 100, 1000, game="maptap")
+    add(db, ANN, 101, 1000, game="maptap")
+    assert records(db, ANN, 101, M) == Records(perfect_count=1, rival_count=1, rivals=(BOB, CY))
+    assert records(db, ANN, 101, M, members={ANN, CY}).rivals == (CY,)
+    assert records(db, ANN, 101, M, members={ANN}) == Records(perfect_count=1)
+
+
+@pytest.mark.parametrize(
+    ("count", "rival_count", "dethroned"),
+    [
+        (1, 0, ()),  # the first perfect on the server: nobody to pass
+        (2, 1, (BOB,)),  # was level, now ahead
+        (3, 1, ()),  # already ahead
+        (2, 2, ()),  # only draws level
+        (1, 3, ()),  # still behind
+    ],
+)
+def test_only_leaders_just_passed_are_dethroned(count, rival_count, dethroned):
+    rivals = (BOB,) if rival_count else ()
+    r = Records(perfect_count=count, rival_count=rival_count, rivals=rivals)
+    assert r.dethroned == dethroned
+
+
+def test_passing_tied_leaders_dethrones_them_all(db):
+    for user in (ANN, BOB, CY):
+        add(db, user, 100, 1000, game="maptap")
+    add(db, ANN, 101, 1000, game="maptap")
+    assert records(db, ANN, 101, M).dethroned == (BOB, CY)
+
+
+@pytest.mark.parametrize(
+    ("count", "rival_count", "names", "expected"),
+    [
+        (1, 0, [], "That's the most on the server."),
+        (3, 2, ["Bob"], "That's the most on the server."),
+        (2, 2, ["Bob"], "They're tied with **Bob** for the most on the server."),
+        (1, 4, ["Bob"], "**Bob** leads with 4."),
+        (1, 4, ["Bob", "Cy"], "**Bob** and **Cy** lead with 4."),
+        (1, 4, ["A", "B", "C"], "**A**, **B** and **C** lead with 4."),
+        (1, 4, ["A", "B", "C", "D"], "**A**, **B** and 2 others lead with 4."),
+    ],
+)
+def test_perfect_standing(count, rival_count, names, expected):
+    assert perfect_standing(count, rival_count, names) == expected
+
+
+def test_perfect_count_ignores_other_servers_private_scores(db):
+    add(db, ANN, 99, 1000, game="maptap", guild=OTHER)
+    add(db, ANN, 100, 1000, game="maptap")
+    assert records(db, ANN, 100, M).perfect_count == 1
+    db.set_sharing(ANN, True)
+    assert records(db, ANN, 100, M).perfect_count == 2
+
+
+def test_other_games_have_no_perfect_score(db):
+    history(db)
+    add(db, ANN, 103, 700)  # Krillion's maximum is still an ordinary record
+    r = records(db, ANN, 103)
+    assert r.perfect_count is None and r.server is not None
