@@ -58,6 +58,9 @@ With real posts:
   palette; check each is accepted, and how a fail reads on a board (`7 · failed`).
 - **Chainle.** The 5,000 maximum is stated on chainle.org but the site shows no share text, so
   the parser comes from four real posts. Still unconfirmed: that higher is better.
+- **Metazooa** comes from four real posts of one puzzle (wins in 6 and 9, and a stumped game).
+  Not yet seen: a 1-guess win (assumed to say `1 guess!`), an average with a decimal, and
+  whether the square colours ever include anything but 🟥🟧🟨🟩.
 - **Farflung** (waiting on more posts) comes from one real post (`205/500 km`: Common, Common, Miss, Uncommon, Rare). It has no round emoji yet, so stand-ins are used (Common 🏠, Uncommon 🚗, Rare ✈️, Elusive 🚀, Farflung 🛸, Miss ⬛); swap them when the game adds its own.
 - **Cross-server sharing** has been used by one person; it still wants a wider check.
 

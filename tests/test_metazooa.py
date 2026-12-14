@@ -1,0 +1,93 @@
+"""Metazooa. The first four samples are real posts, pasted as-is (including the line of spaces)."""
+
+from dailyslop.games import GAMES
+from dailyslop.handler import find_shares
+from dailyslop.parsers import metazooa
+from dailyslop.parsers.metazooa import FAIL_TOTAL, parse
+
+STUMPED = """🐜 Animal #1232 🦥
+I was stumped by today's game!
+🟥🟥🟥🟥🟥🟥🟥🟥🟥🟥🟥🟥🟥🟥🟧🟧🟧🟨🟨🟨
+🔥 0 | Avg. Guesses: 0
+
+https://metazooa.com
+#metazooa"""
+
+SIX = """🫎 Animal #1232 🐆
+I figured it out in 6 guesses!
+🟧🟨🟨🟨🟨🟩
+🔥 1 | Avg. Guesses: 6
+
+https://metazooa.com
+#metazooa"""
+
+SIX_B = """🐍 Animal #1232 🦓
+I figured it out in 6 guesses!
+🟨🟨🟨🟨🟨🟩
+🔥 1 | Avg. Guesses: 6
+
+https://metazooa.com
+#metazooa"""
+
+NINE = """🦜 Animal #1232 🐍
+I figured it out in 9 guesses!
+🟨🟨🟨🟨🟧🟨🟨🟨🟩
+🔥 1 | Avg. Guesses: 9
+
+https://metazooa.com
+#metazooa"""
+
+
+def test_real_wins():
+    for text, guesses in ((SIX, 6), (SIX_B, 6), (NINE, 9)):
+        s = parse(text)
+        assert (s.puzzle, s.total, s.solved, s.detail) == (1232, guesses, True, "")
+    s = parse(SIX)
+    assert s.extra == "🟧🟨🟨🟨🟨🟩"
+    assert s.display() == "Metazooa #1,232 · 6/20 · 🟧🟨🟨🟨🟨🟩"
+
+
+def test_real_stumped_counts_as_21():
+    s = parse(STUMPED)
+    assert (s.puzzle, s.total, s.solved, s.detail) == (1232, FAIL_TOTAL, False, "stumped")
+    assert FAIL_TOTAL == 21
+    assert s.display().startswith("Metazooa #1,232 · X/20 · 🟥")
+
+
+def test_trailer_is_optional():
+    assert parse(SIX.split("\n🔥")[0]).total == 6
+    assert parse(SIX.replace("#metazooa", "")).total == 6
+    assert parse(SIX.replace("https://metazooa.com", "")).total == 6
+
+
+def test_one_guess_and_decimal_average():
+    one = "🦉 Animal #1300 🦉\nI figured it out in 1 guess!\n🟩\n🔥 12 | Avg. Guesses: 7.4"
+    s = parse(one)
+    assert (s.puzzle, s.total) == (1300, 1)
+
+
+def test_grid_must_agree_with_the_sentence():
+    assert parse(SIX.replace("🟧🟨🟨🟨🟨🟩", "🟧🟨🟨🟨🟩")) is None  # 5 squares for 6 guesses
+    assert parse(SIX.replace("🟧🟨🟨🟨🟨🟩", "🟧🟨🟨🟨🟨🟨")) is None  # no green
+    assert parse(SIX.replace("🟧🟨🟨🟨🟨🟩", "🟩🟨🟨🟨🟨🟩")) is None  # solved twice
+    assert parse(STUMPED.replace("🟨🟨🟨\n", "🟨🟨🟩\n")) is None  # stumped but green
+    assert parse(STUMPED.replace("🟥🟥🟥🟥", "🟥🟥🟥", 1)) is None  # stumped with 19
+    assert parse(SIX.replace("🟧", "⬛")) is None  # not a Metazooa square
+
+
+def test_other_text_is_left_alone():
+    assert parse(SIX.replace("#metazooa", "#metazooa\nlol")) is None
+    assert parse(SIX.replace("https://metazooa.com", "https://example.com")) is None
+    assert parse(SIX.replace("Animal", "Plant")) is None  # Metafloora
+    assert parse(SIX.replace("🫎 Animal", "Today's Animal")) is None
+
+
+def test_found_inside_a_message_with_a_comment():
+    found, leftover = find_shares("so close today\n" + NINE)
+    assert [g.key for g, _ in found] == ["metazooa"]
+    assert leftover == "so close today"
+
+
+def test_registered_and_lower_is_better():
+    game = GAMES["metazooa"]
+    assert game.parse is metazooa.parse and not game.higher_is_better

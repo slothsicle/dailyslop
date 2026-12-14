@@ -5,7 +5,7 @@ score, the bot deletes it, posts a compact reformatted version, and shows a per-
 leaderboard. User-facing docs are in `README.md` and `docs/`; this file is for working on the code.
 
 ## Status
-Six games are supported (Krillion, Chainle, MapTap, Farflung, Wordle, Connections) and the bot runs on a
+Seven games are supported (Krillion, Chainle, MapTap, Farflung, Wordle, Connections, Metazooa) and the bot runs on a
 real server (two Discord servers so far). `bot.py` has no unit tests (the tests cover the pure
 modules), so changes to it are only proven by running the bot; what is still unverified against
 real posts or a live server is listed in `ROADMAP.md`.
@@ -171,4 +171,11 @@ asked), as the earlier releases were cut:
   `farflung.game` link. Points: Farflung 100, Elusive 85, Rare 70, Uncommon 55, Common 40, Miss 0.
   The total must equal their sum (max 500). The words are shown as stand-in emoji
   (🏠 🚗 ✈️ 🚀 🛸, ⬛ for a miss; an interim measure) in `extra`; `km` is dropped.
+- **Metazooa** (four real posts): `<emoji> Animal #1232 <emoji>` (the emoji vary per post) /
+  `I figured it out in 6 guesses!` or `I was stumped by today's game!` / one 🟥🟧🟨🟩 square per
+  guess / optional `🔥 1 | Avg. Guesses: 6`, `https://metazooa.com`, `#metazooa`, in that order.
+  20 guesses a day. A win has exactly that many squares, 🟩 last and only last; stumped has 20
+  and no 🟩. Fewest wins; stumped counts as 21 (`detail` "stumped"). The squares are the
+  `extra` and are kept as-is: what the colours mean isn't documented anywhere we could find.
+  `Plant #N` is Metafloora, a different game.
 - If a real post is rejected, fix the parser rather than assuming the post is wrong.
