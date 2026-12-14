@@ -38,9 +38,17 @@ I figured it out in 9 guesses!
 https://metazooa.com
 #metazooa"""
 
+HINT = """🐕 Animal #1232 🐦‍⬛
+I figured it out in 7 guesses!
+🟧🟧🟧🟨🟨🟨🟩
+🔥 1 | Avg. Guesses: 7
+    
+https://metazooa.com
+#metazooa"""  # 3 guesses, a hint (the three 🟨), then the answer
+
 
 def test_real_wins():
-    for text, guesses in ((SIX, 6), (SIX_B, 6), (NINE, 9)):
+    for text, guesses in ((SIX, 6), (SIX_B, 6), (NINE, 9), (HINT, 7)):
         s = parse(text)
         assert (s.puzzle, s.total, s.solved, s.detail) == (1232, guesses, True, "")
     s = parse(SIX)
@@ -71,6 +79,7 @@ def test_grid_must_agree_with_the_sentence():
     assert parse(SIX.replace("🟧🟨🟨🟨🟨🟩", "🟧🟨🟨🟨🟩")) is None  # 5 squares for 6 guesses
     assert parse(SIX.replace("🟧🟨🟨🟨🟨🟩", "🟧🟨🟨🟨🟨🟨")) is None  # a win must end on 🟩
     assert parse(STUMPED.replace("🟥🟥🟥", "🟥🟥🟥🟥", 1)) is None  # 21 squares
+    assert parse(STUMPED.replace("🟥🟥🟥", "🟥🟥", 1)) is None  # 19 squares
     assert parse(SIX.replace("🟧", "⬛")) is None  # not a Metazooa square
     assert parse(SIX.replace("🟧", "🟫")) is None  # Metaflora's far colour
 
@@ -82,9 +91,9 @@ def test_green_only_means_close():
     assert parse(STUMPED.replace("🟨🟨🟨\n", "🟨🟩🟩\n")).total == FAIL_TOTAL
 
 
-def test_stumped_after_hints_can_show_fewer_squares():
-    # Each hint costs three guesses and may not add a square.
-    assert parse(STUMPED.replace("🟥🟥🟥", "", 1)).total == FAIL_TOTAL
+def test_hints_count_as_three_guesses_so_stumped_is_always_20():
+    assert parse(HINT).total == 7  # the hint's three squares are in the count
+    assert parse(STUMPED.replace("🟥🟥🟥", "", 1)) is None  # 17 squares can't be stumped
 
 
 def test_practice_games_are_ignored():

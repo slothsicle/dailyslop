@@ -26,7 +26,7 @@ it couldn't parse.
 | Farflung | Total points, higher is better (max 500) | ⚠️ Built from one real post. Tier names show as emoji (🏠 🚗 ✈️ 🚀 🛸) for now |
 | Wordle | Fewest guesses (a fail counts as 7) | ✅ Checked against real posts (wins; a fail not yet seen) |
 | Connections | Fewest guesses (a fail counts as 8) | ✅ Verified against real posts |
-| Metazooa | Fewest guesses, out of 20 (stumped counts as 21) | ✅ Built from real posts and checked against the game's own share code; hints not yet seen |
+| Metazooa | Fewest guesses, out of 20 (stumped counts as 21) | ✅ Built from real posts and checked against the game's own share code (a hint counts as 3 guesses) |
 
 `Krillion ∞` (infinity mode) and Metaflora (`Plant #N`) are different games and are ignored. See [ROADMAP.md](ROADMAP.md).
 

@@ -12,8 +12,10 @@ There are 20 guesses a day. Each square is that guess's distance from the answer
 of life, as a share of the maximum: 🟥 at least 60%, 🟧 at least 40%, 🟨 at least 20%, 🟩 closer
 than that. So 🟩 means close, not correct: a win ends on 🟩 (distance zero), but a near miss
 can be 🟩 too, and so can squares in a stumped game. The site writes "N guesses" from the
-number of squares, so they must agree. A hint costs three guesses and may not add squares, so
-a stumped game can show fewer than 20. Fewer guesses is better; a stumped game counts as 21.
+number of squares, so they must agree. A hint costs three guesses and shows as three squares
+(a real post: 3 guesses, a hint, then the answer = 🟧🟧🟧🟨🟨🟨🟩, "7 guesses"), so hints are in
+the score, and since a hint can't be bought with 3 or fewer guesses left, a stumped game always
+has exactly 20 squares. Fewer guesses is better; a stumped game counts as 21.
 Practice games say `Practice` instead of `Animal #N` and are not matched, and neither is
 Metaflora (`Plant #N`, with 🟫 for far guesses), a different game.
 """
@@ -86,9 +88,9 @@ def parse(text: str) -> MetazooaScore | None:
     if rest:
         return None
 
-    if len(squares) > MAX_GUESSES:
-        return None
     if won and (int(won.group(1)) != len(squares) or squares[-1] != SOLVED):
+        return None
+    if not won and len(squares) != MAX_GUESSES:
         return None
 
     return MetazooaScore(
