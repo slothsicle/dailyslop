@@ -171,11 +171,15 @@ asked), as the earlier releases were cut:
   `farflung.game` link. Points: Farflung 100, Elusive 85, Rare 70, Uncommon 55, Common 40, Miss 0.
   The total must equal their sum (max 500). The words are shown as stand-in emoji
   (🏠 🚗 ✈️ 🚀 🛸, ⬛ for a miss; an interim measure) in `extra`; `km` is dropped.
-- **Metazooa** (four real posts): `<emoji> Animal #1232 <emoji>` (the emoji vary per post) /
-  `I figured it out in 6 guesses!` or `I was stumped by today's game!` / one 🟥🟧🟨🟩 square per
-  guess / optional `🔥 1 | Avg. Guesses: 6`, `https://metazooa.com`, `#metazooa`, in that order.
-  20 guesses a day. A win has exactly that many squares, 🟩 last and only last; stumped has 20
-  and no 🟩. Fewest wins; stumped counts as 21 (`detail` "stumped"). The squares are the
-  `extra` and are kept as-is: what the colours mean isn't documented anywhere we could find.
-  `Plant #N` is Metafloora, a different game.
+- **Metazooa** (four real posts, and the share template in the site's own JS): `<emoji> Animal
+  #1232 <emoji>` (random emoji each time) / `I figured it out in 6 guesses!` (`1 guess!`) or `I was
+  stumped by today's game!` / one square per guess / `🔥 1 | Avg. Guesses: 6`, a line of spaces,
+  `https://metazooa.com`, `#metazooa` (the trailer lines are accepted as optional, in order).
+  20 guesses a day. A square is the guess's distance from the answer as a share of the maximum:
+  🟥 ≥60%, 🟧 ≥40%, 🟨 ≥20%, 🟩 closer. So 🟩 means *close*, not correct: a win ends on 🟩 but
+  can have 🟩 earlier, and a stumped game can contain 🟩. The site writes "N guesses" from the
+  square count, so they must match. A hint costs 3 guesses and may not add squares, so stumped
+  allows 1-20 squares. Fewest wins; stumped counts as 21 (`detail` "stumped"); the squares are
+  the `extra`. Practice games (`Practice` instead of `Animal #N`) and Metaflora (`Plant #N`, 🟫
+  for far) are not matched.
 - If a real post is rejected, fix the parser rather than assuming the post is wrong.

@@ -1,4 +1,5 @@
-"""Metazooa. The first four samples are real posts, pasted as-is (including the line of spaces)."""
+"""Metazooa. The four samples are real posts, pasted as-is (including the line of spaces); they
+match the share template in metazooa.com's own code."""
 
 from dailyslop.games import GAMES
 from dailyslop.handler import find_shares
@@ -68,17 +69,32 @@ def test_one_guess_and_decimal_average():
 
 def test_grid_must_agree_with_the_sentence():
     assert parse(SIX.replace("🟧🟨🟨🟨🟨🟩", "🟧🟨🟨🟨🟩")) is None  # 5 squares for 6 guesses
-    assert parse(SIX.replace("🟧🟨🟨🟨🟨🟩", "🟧🟨🟨🟨🟨🟨")) is None  # no green
-    assert parse(SIX.replace("🟧🟨🟨🟨🟨🟩", "🟩🟨🟨🟨🟨🟩")) is None  # solved twice
-    assert parse(STUMPED.replace("🟨🟨🟨\n", "🟨🟨🟩\n")) is None  # stumped but green
-    assert parse(STUMPED.replace("🟥🟥🟥🟥", "🟥🟥🟥", 1)) is None  # stumped with 19
+    assert parse(SIX.replace("🟧🟨🟨🟨🟨🟩", "🟧🟨🟨🟨🟨🟨")) is None  # a win must end on 🟩
+    assert parse(STUMPED.replace("🟥🟥🟥", "🟥🟥🟥🟥", 1)) is None  # 21 squares
     assert parse(SIX.replace("🟧", "⬛")) is None  # not a Metazooa square
+    assert parse(SIX.replace("🟧", "🟫")) is None  # Metaflora's far colour
+
+
+def test_green_only_means_close():
+    # A near miss is 🟩 too, so 🟩 can appear before the winning guess and in a stumped game.
+    near = SIX.replace("🟧🟨🟨🟨🟨🟩", "🟧🟨🟨🟩🟨🟩")
+    assert parse(near).total == 6
+    assert parse(STUMPED.replace("🟨🟨🟨\n", "🟨🟩🟩\n")).total == FAIL_TOTAL
+
+
+def test_stumped_after_hints_can_show_fewer_squares():
+    # Each hint costs three guesses and may not add a square.
+    assert parse(STUMPED.replace("🟥🟥🟥", "", 1)).total == FAIL_TOTAL
+
+
+def test_practice_games_are_ignored():
+    assert parse(SIX.replace("Animal #1232", "Practice")) is None
 
 
 def test_other_text_is_left_alone():
     assert parse(SIX.replace("#metazooa", "#metazooa\nlol")) is None
     assert parse(SIX.replace("https://metazooa.com", "https://example.com")) is None
-    assert parse(SIX.replace("Animal", "Plant")) is None  # Metafloora
+    assert parse(SIX.replace("Animal", "Plant")) is None  # Metaflora
     assert parse(SIX.replace("🫎 Animal", "Today's Animal")) is None
 
 

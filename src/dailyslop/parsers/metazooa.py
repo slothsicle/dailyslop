@@ -1,18 +1,21 @@
 """Parser for Metazooa share text (metazooa.com: guess the day's mystery animal).
 
-Format (from real posts):
+Format (from real posts, and matching the share template in the site's own code):
     🐜 Animal #1232 🦥                    <- the emoji on either side vary from post to post
     I figured it out in 6 guesses!       <- or "I was stumped by today's game!"
-    🟧🟨🟨🟨🟨🟩                        <- one square per guess, 🟩 = the right animal
+    🟧🟨🟨🟨🟨🟩                        <- one square per guess, coloured by distance
     🔥 1 | Avg. Guesses: 6               <- the player's streak and average (optional)
     https://metazooa.com                 <- optional
     #metazooa                            <- optional
 
-There are 20 guesses a day. Each wrong guess is a 🟥/🟧/🟨 square (presumably how close it
-is on the tree of life; the colours are kept, not interpreted). The squares have to agree with
-the sentence: a win has exactly that many squares with a 🟩 last and nowhere else; a stumped
-game has 20 squares and no 🟩. Fewer guesses is better; a stumped game counts as 21.
-`Plant #N` is Metafloora, a different game, and is not matched.
+There are 20 guesses a day. Each square is that guess's distance from the answer on the tree
+of life, as a share of the maximum: 🟥 at least 60%, 🟧 at least 40%, 🟨 at least 20%, 🟩 closer
+than that. So 🟩 means close, not correct: a win ends on 🟩 (distance zero), but a near miss
+can be 🟩 too, and so can squares in a stumped game. The site writes "N guesses" from the
+number of squares, so they must agree. A hint costs three guesses and may not add squares, so
+a stumped game can show fewer than 20. Fewer guesses is better; a stumped game counts as 21.
+Practice games say `Practice` instead of `Animal #N` and are not matched, and neither is
+Metaflora (`Plant #N`, with 🟫 for far guesses), a different game.
 """
 
 from __future__ import annotations
@@ -23,7 +26,7 @@ from dataclasses import dataclass
 MAX_GUESSES = 20
 FAIL_TOTAL = MAX_GUESSES + 1
 SQUARES = set("🟥🟧🟨🟩")
-SOLVED = "🟩"
+SOLVED = "🟩"  # the colour of the winning guess (but also of any very close one)
 
 # Decorations around the header are emoji: anything but letters, digits and spaces.
 _HEADER = re.compile(r"^[^\w\s]*\s*Animal\s+#(\d{1,3}(?:,?\d{3})*)\s*[^\w\s]*$")
@@ -83,13 +86,9 @@ def parse(text: str) -> MetazooaScore | None:
     if rest:
         return None
 
-    if won:
-        guesses = int(won.group(1))
-        if not 1 <= guesses <= MAX_GUESSES or len(squares) != guesses:
-            return None
-        if squares[-1] != SOLVED or SOLVED in squares[:-1]:
-            return None
-    elif len(squares) != MAX_GUESSES or SOLVED in squares:
+    if len(squares) > MAX_GUESSES:
+        return None
+    if won and (int(won.group(1)) != len(squares) or squares[-1] != SOLVED):
         return None
 
     return MetazooaScore(
