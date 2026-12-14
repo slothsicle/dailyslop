@@ -45,6 +45,8 @@
 - **v0.9.0**: MapTap perfect games (1,000) get their own 💯 message: the player's count of perfect
   games, where that stands on the server, and a ping for whoever they just passed for the most.
   It replaces the record shout-outs for that score.
+- **v0.10.0**: Metazooa is supported (fewest guesses out of 20, a hint counts as three, stumped
+  counts as 21), checked against real posts and the site's own share code.
 
 ## Needs verification
 `bot.py` has no unit tests, so the first live use of each feature is the test. Seen working live:
