@@ -47,6 +47,7 @@
   It replaces the record shout-outs for that score.
 - **v0.10.0**: Metazooa is supported (fewest guesses out of 20, a hint counts as three, stumped
   counts as 21), checked against real posts and the site's own share code.
+- **v0.10.1**: dependency bump (idna 3.20 to 3.21).
 
 ## Needs verification
 `bot.py` has no unit tests, so the first live use of each feature is the test. Seen working live:
