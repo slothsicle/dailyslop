@@ -218,7 +218,9 @@ Layout:
 - `bot.py`: the Discord glue. Keep logic out of it.
 
 To add a game, write a parser in `parsers/`, add tests using real pasted samples, and add one
-entry to `games.py`. See [CLAUDE.md](CLAUDE.md) for conventions and the release process.
+entry to `games.py`. See [CLAUDE.md](CLAUDE.md) for conventions,
+[the parser notes](src/dailyslop/parsers/CLAUDE.md) for share formats, and
+[the release skill](.claude/skills/release/SKILL.md) for the release process.
 
 ## Known limitations
 
