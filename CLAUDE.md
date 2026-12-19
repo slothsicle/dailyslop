@@ -104,6 +104,24 @@ real posts or a live server is listed in `ROADMAP.md`.
 - If a real post is rejected, fix the parser rather than assuming the post is wrong.
 - Read `src/dailyslop/parsers/CLAUDE.md` before changing a game's parser, scoring or parser tests.
 
+## Delegation
+Opus runs the main session; Sonnet subagents (`.claude/agents/`) take work that doesn't need it, to
+save tokens. This is the user's standing request to use them, so don't ask first.
+- **`implementer`**: changes whose design is settled and that take more than a few edits (a parser
+  from known sample posts, tests, mechanical refactors, docs updates).
+- **`researcher`**: reading a lot to get a short answer (logs, git history, discord.py's source).
+- For the built-in `Explore` and `general-purpose` agents, pass `model: "sonnet"`.
+- **Keep in the main session:** design decisions, working out an unclear bug, ambiguous share
+  formats, migrations, anything touching visibility or message deletion, reviewing diffs,
+  talking to the user, and all commits, pushes, releases and deploys.
+- **Don't delegate small jobs.** A subagent starts cold and reloads this file, so a few edits or
+  reading a couple of files is cheaper done directly. Use one agent at a time unless the pieces
+  are independent and touch different files.
+- **Brief it fully:** it sees none of the conversation. Give the goal and why, the decisions
+  already made, the relevant files, sample posts verbatim, and what done looks like.
+- Read the resulting diff before committing; don't redo the work. For corrections, continue the
+  same agent with `SendMessage` rather than starting a new one. If it fails twice, take over.
+
 ## Releases
 Whenever work is merged into `main` and pushed, version it in the same step (don't wait to be
 asked): follow the `release` skill (`.claude/skills/release/SKILL.md`), which also covers deploying.
