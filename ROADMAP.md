@@ -52,6 +52,8 @@
 - **v0.11.0**: each board's title (e.g. "Krillion #138") links to that game's website.
 - **v0.11.1**: docs only: game facts moved from `CLAUDE.md` to `src/dailyslop/parsers/CLAUDE.md`,
   release steps to a `release` skill.
+- **v0.11.2**: development setup only: Opus hands settled work to a Sonnet `implementer` subagent
+  (`.claude/agents/`, policy in `CLAUDE.md`). No change to the bot.
 
 ## Needs verification
 `bot.py` has no unit tests, so the first live use of each feature is the test. Seen working live:
