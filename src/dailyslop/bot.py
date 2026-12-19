@@ -96,9 +96,13 @@ def puzzles_for(db: Database, guild: discord.Guild, game: Game) -> list[int]:
     return daily_puzzles(db, guild.id, game, {m.id for m in guild.members})
 
 
-def board_embed(title: str, entries: list[Entry], page: int, scope: str) -> discord.Embed:
+def board_embed(
+    title: str, entries: list[Entry], page: int, scope: str, url: str = ""
+) -> discord.Embed:
     size = page_size_for(scope)
-    embed = discord.Embed(title=title, description=render_page(entries, page, size))
+    embed = discord.Embed(
+        title=title, url=url or None, description=render_page(entries, page, size)
+    )
     embed.set_footer(text=f"Page {page + 1}/{page_count(entries, size)}")
     return embed
 
@@ -138,10 +142,12 @@ class LeaderboardView(discord.ui.View):
         scope: str = "daily",
         *,
         period_buttons: bool = True,
+        url: str = "",
         puzzles: Callable[[], list[int]] | None = None,
     ) -> None:
         super().__init__(timeout=VIEW_TIMEOUT)
         self.build = build  # (scope, puzzle) -> (title, entries), rebuilt fresh on every change
+        self.url = url  # the game's website; the embed title links to it
         self.puzzles_fn = puzzles
         self.puzzles: list[int] = []
         self.day = 0  # index into self.puzzles; 0 = the newest
@@ -183,7 +189,7 @@ class LeaderboardView(discord.ui.View):
     async def _show(self, interaction: discord.Interaction) -> None:
         self._sync_buttons()
         await interaction.response.edit_message(
-            embed=board_embed(self.title, self.entries, self.page, self.scope), view=self
+            embed=board_embed(self.title, self.entries, self.page, self.scope, self.url), view=self
         )
 
     async def switch(self, interaction: discord.Interaction, scope: str) -> None:
@@ -375,6 +381,7 @@ class DailySlopBot(discord.Client):
             assert guild is not None  # guild_only
             view = LeaderboardView(
                 lambda scope, puzzle: board_for(self.db, guild, chosen, scope, puzzle),
+                url=chosen.url,
                 puzzles=lambda: puzzles_for(self.db, guild, chosen),
             )
             if not view.entries:
@@ -383,7 +390,7 @@ class DailySlopBot(discord.Client):
                 )
                 return
             await interaction.response.send_message(
-                embed=board_embed(view.title, view.entries, 0, view.scope),
+                embed=board_embed(view.title, view.entries, 0, view.scope, view.url),
                 view=view,
                 delete_after=LEADERBOARD_TTL,  # the channel stays clean; auto-posts are not affected
             )
@@ -530,6 +537,7 @@ class DailySlopBot(discord.Client):
         view = LeaderboardView(
             lambda scope, _puzzle: board_for(self.db, guild, game, scope, share.score.puzzle),
             period_buttons=False,
+            url=game.url,
         )
         content = f"**{name}** · {share.score.display()}"
         grid = getattr(share.score, "grid", "")  # Wordle/Connections: keep their original grid
@@ -541,7 +549,7 @@ class DailySlopBot(discord.Client):
             content += f"\n{quote}"
         sent = await channel.send(
             content,
-            embed=board_embed(view.title, view.entries, 0, view.scope),
+            embed=board_embed(view.title, view.entries, 0, view.scope, view.url),
             view=view,
             allowed_mentions=discord.AllowedMentions.none(),  # a comment must never ping
         )

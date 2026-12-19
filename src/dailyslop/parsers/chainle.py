@@ -7,8 +7,8 @@ Format:
     https://chainle.io/
 
 Five rounds of up to 1,000 points each, so the total is at most 5,000 (stated on
-chainle.org). The site shows no share text, so the format above comes from a real post. Its
-link said chainle.io while the game's site is chainle.org, so the link line accepts either.
+chainle.io). The site shows no share text, so the format above comes from a real post. The link
+line also accepts chainle.org, an unrelated site of the same name, to be lenient.
 Posts may also carry per-round emoji; those don't matter, so any extra line with no letters
 or digits is ignored. Anything else unexpected makes the post unparseable, and the bot
 leaves it alone.

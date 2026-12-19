@@ -25,10 +25,14 @@ class Game:
     # If set, a score of exactly this is a "perfect game": it is congratulated and counted
     # instead of being announced as a record.
     perfect_total: int | None = None
+    # The game's website; the board title links to it. Empty = no link.
+    url: str = ""
 
 
 GAMES: dict[str, Game] = {
-    "krillion": Game("krillion", "Krillion", krillion.parse, higher_is_better=True),
+    "krillion": Game(
+        "krillion", "Krillion", krillion.parse, higher_is_better=True, url="https://krillion.io"
+    ),
     "maptap": Game(
         "maptap",
         "MapTap",
@@ -36,13 +40,23 @@ GAMES: dict[str, Game] = {
         higher_is_better=True,
         puzzle_label=maptap.puzzle_label,
         perfect_total=maptap.MAX_SCORE,
+        url="https://www.maptap.gg",
     ),
-    "chainle": Game("chainle", "Chainle", chainle.parse, higher_is_better=True),
-    "farflung": Game("farflung", "Farflung", farflung.parse, higher_is_better=True),
+    "chainle": Game("chainle", "Chainle", chainle.parse, higher_is_better=True, url="https://chainle.io"),
+    "farflung": Game("farflung", "Farflung", farflung.parse, higher_is_better=True, url="https://farflung.game"),
     # Fewest guesses wins for these three.
-    "wordle": Game("wordle", "Wordle", wordle.parse, higher_is_better=False),
-    "connections": Game(
-        "connections", "Connections", connections.parse, higher_is_better=False
+    "wordle": Game(
+        "wordle", "Wordle",
+        wordle.parse,
+        higher_is_better=False,
+        url="https://www.nytimes.com/games/wordle/index.html",
     ),
-    "metazooa": Game("metazooa", "Metazooa", metazooa.parse, higher_is_better=False),
+    "connections": Game(
+        "connections",
+        "Connections",
+        connections.parse,
+        higher_is_better=False,
+        url="https://www.nytimes.com/games/connections",
+    ),
+    "metazooa": Game("metazooa", "Metazooa", metazooa.parse, higher_is_better=False, url="https://metazooa.com"),
 }

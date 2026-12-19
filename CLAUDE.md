@@ -54,6 +54,9 @@ real posts or a live server is listed in `ROADMAP.md`.
   the next date) doesn't hide the day everyone else is still playing. `/leaderboard` opens on the latest
   puzzle; its Daily board has Earlier day / Later day buttons (`boards.daily_puzzles`) to step
   through the puzzles that have scores.
+- **Board title link:** `Game.url` is the game's website; `bot.board_embed` sets it as the embed
+  `url`, so the whole title is the link (Discord embed titles can't link a single word). Adding a
+  game needs a url too.
 - **Grid games:** Wordle and Connections scores expose `.grid` (the pasted rows). `bot.post_share`
   puts it between the header line and the comment, above the board embed. Not stored in the DB.
 - **Records** (`boards.find_records`): after a score is stored, `post_share` checks whether it
@@ -152,12 +155,13 @@ asked), as the earlier releases were cut:
   only within `TOLERANCE` (5). Heavy daily use since has produced no rejected posts. If one is
   ever rejected, fix the weights or loosen the check; don't assume the formula is right.
 - **Chainle:** `Chainle #N · 2,837 🔗` / `Beat 71% of players` / a line of 5 squares (🟥🟧🟨🟩) /
-  an optional link (real posts said `chainle.io`, the site is chainle.org; both accepted). Any
+  an optional link (the game's site is chainle.io, which real posts link; `chainle.org` is a
+  different site, but its links are accepted too). Any
   extra line with no letters or digits is ignored; the squares may be glued to the link and the
   header may end in a decorative `🔗` (both seen in real posts). Ranked by total (max 5,000;
-  chainle.org doesn't say higher is better, but points accumulate); the percentile is the
+  chainle.io doesn't say higher is better, but points accumulate); the percentile is the
   `detail` and the squares are the `extra`. Any other text makes it unparseable. Built from four
-  real posts, since chainle.org shows no share text.
+  real posts, since chainle.io shows no share text.
 - **Wordle** (verified against real wins: 4 stored scores, 3 players; a fail, hard mode and the colour-blind palette not yet seen): `Wordle 1,234 3/6`
   (optional `*` = hard mode; `X/6` = fail), then one 5-square row per guess. The grid must agree
   with the header (row count; last row green iff solved). Fewest guesses wins; a fail counts as

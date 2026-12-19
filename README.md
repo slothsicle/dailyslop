@@ -55,6 +55,7 @@ The board under a post is for the puzzle that was pasted, so a player in a timez
 Each game's daily board also shows its extras (emoji, round scores, squares, ...) on a second
 line under each name. For the grid games (Wordle, Connections) the bot's post also repeats the
 poster's original grid above the leaderboard.
+The title of every board (e.g. "Krillion #138") is a link to that game's website.
 
 **Comments are kept.** Text above or below a score is reposted as a quote with the first new
 score, with mentions turned off so a comment can never ping anyone. Several scores in one

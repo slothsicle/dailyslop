@@ -49,6 +49,7 @@
   counts as 21), checked against real posts and the site's own share code.
 - **v0.10.1**: dependency bump (idna 3.20 to 3.21).
 - **v0.10.2**: dependency bump (idna 3.21 to 3.22).
+- **v0.11.0**: each board's title (e.g. "Krillion #138") links to that game's website.
 
 ## Needs verification
 `bot.py` has no unit tests, so the first live use of each feature is the test. Seen working live:
@@ -60,7 +61,7 @@ try it in a channel with a deliberate override).
 With real posts:
 - **Wordle** has held up against real wins. Still unseen: a fail, hard mode and the colour-blind
   palette; check each is accepted, and how a fail reads on a board (`7 · failed`).
-- **Chainle.** The 5,000 maximum is stated on chainle.org but the site shows no share text, so
+- **Chainle.** The 5,000 maximum is stated on chainle.io but the site shows no share text, so
   the parser comes from four real posts. Still unconfirmed: that higher is better.
 - **Metazooa** comes from five real posts of one puzzle (wins in 6, 7 with a hint, and 9, and a
   stumped game), checked against the share template in the site's code. Not yet seen: how a
