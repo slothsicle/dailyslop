@@ -10,6 +10,6 @@ frozenlist==1.8.0
 idna==3.22
 multidict==7.2.1
 propcache==0.5.4
-python-dotenv==1.2.4
+python-dotenv==1.2.5
 typing_extensions==4.16.0
 yarl==1.25.1
